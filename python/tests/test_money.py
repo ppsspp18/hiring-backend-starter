@@ -1,5 +1,12 @@
 import pytest
-from app.domain.money import average_price_paise, format_money, parse_money
+from app.domain.errors import DomainError
+from app.domain.money import (
+    MAX_PAISE,
+    average_price_paise,
+    checked_amount,
+    format_money,
+    parse_money,
+)
 
 
 @pytest.mark.parametrize(
@@ -34,3 +41,9 @@ def test_average_price_rounds_half_up_without_floats() -> None:
     assert average_price_paise(0, 0) == 0
     assert average_price_paise(3992675, 20) == 199634
     assert average_price_paise(2995000, 15) == 199667
+
+
+def test_checked_amount_rejects_bigint_overflow() -> None:
+    assert checked_amount(2, 3) == 6
+    with pytest.raises(DomainError, match="out of range"):
+        checked_amount(MAX_PAISE, 2)

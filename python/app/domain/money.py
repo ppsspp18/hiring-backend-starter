@@ -1,5 +1,7 @@
 import re
 
+from app.domain.errors import DomainError
+
 MAX_PAISE = 2**63 - 1
 
 _MONEY_RE = re.compile(r"^(\d+)\.(\d{2})$")
@@ -33,5 +35,5 @@ def average_price_paise(spent: int, filled_qty: int) -> int:
 def checked_amount(qty: int, price: int) -> int:
     amount = qty * price
     if amount > MAX_PAISE:
-        raise ValueError("amount out of range")
+        raise DomainError("amount out of range")
     return amount
